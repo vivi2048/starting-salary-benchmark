@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="2027 届应届生起薪基准速查：按专业、院校、学历、城市、单位性质、实习经历与岗位方向，实时核算税前月薪参考值。">
+<meta name="color-scheme" content="light">
+<title>应届生起薪基准 · 2027届</title>
+<style>
+  :root {
+    /* ── 纸张与墨色 ── */
+    --paper:        #f4efe3;   /* 纸面 */
+    --paper-2:      #fbf7ec;   /* 单据 / 卡面 */
+    --paper-3:      #ece4d2;   /* 压深 / 分隔 */
+    --ink:          #221e16;   /* 正文墨色 */
+    --ink-2:        #5b5240;   /* 次级 */
+    --ink-3:        #6b6049;   /* 弱化（所有纸面 ≥ 4.6:1） */
+    --rule:         #d9cfb6;   /* 细线 */
+    /* ── 朱红 · 唯一强调色 ── */
+    --cinnabar:     #b93a2b;
+    --cinnabar-2:   #972a1e;
+    /* ── 字体（全部使用本机字体，离线可用，不外链） ── */
+    --font-display: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "SimSun", "NSimSun", serif;
+    --font-body:    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+    --font-data:    "JetBrains Mono", "SF Mono", "Cascadia Mono", "Consolas", "Menlo", "Courier New", monospace;
+    --font-kai:     "Kaiti SC", "STKaiti", "KaiTi", "FangSong", "STFangsong", serif;
+    /* ── 动效 ── */
+    --ease-out:     cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: linear-gradient(180deg, #f7f3e9 0%, #f0e9d9 100%);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 纸面颗粒 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.05;
+    mix-blend-mode: multiply;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .sheet {
+    position: relative;
+    z-index: 1;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 44px 28px 40px;
+  }
+
+  /* ─────────────────────────── 抬头（红头） ─────────────────────────── */
+  .masthead { text-align: center; margin-bottom: 38px; }
+
+  .masthead__doc {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 8px;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+
+  .masthead__title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 40px;
+    letter-spacing: 4px;
+    line-height: 1.25;
+    color: var(--cinnabar);
+    margin-bottom: 10px;
+  }
+
+  .masthead__sub {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--ink-2);
+  }
+
+  .masthead__rule {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cinnabar) 12%, var(--cinnabar) 88%, transparent);
+    margin: 22px auto 14px;
+    border-radius: 2px;
+  }
+
+  .masthead__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 28px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+  .masthead__meta span { position: relative; }
+  .masthead__meta span + span::before {
+    content: "";
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    width: 1px;
+    height: 11px;
+    transform: translateY(-50%);
+    background: var(--rule);
+  }
+  .masthead__meta b { font-weight: 500; color: var(--ink-2); font-family: var(--font-display); letter-spacing: 0.02em; }
+
+  /* ─────────────────────────── 工资条（计算器） ─────────────────────────── */
+  .payslip {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    position: relative;
+    margin-bottom: 44px;
+    box-shadow: 0 1px 2px rgba(34,30,22,0.06), 0 24px 50px -34px rgba(34,30,22,0.4);
+    animation: rise 0.45s var(--ease-out) both;
+  }
+
+  .payslip__body {
+    padding: 24px 30px 26px;
+  }
+
+  .payslip__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 20px;
+  }
+
+  .payslip__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: var(--cinnabar);
+    white-space: nowrap;
+  }
+  .payslip__badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--cinnabar);
+    border-radius: 1px;
+  }
+
+  .payslip__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  }
+  .btn:hover { color: var(--ink); border-color: var(--ink-3); background: rgba(34,30,22,0.04); }
+  .btn:active { transform: translateY(1px); }
+  .btn--primary { color: var(--cinnabar-2); border-color: rgba(185,58,43,0.55); }
+  .btn--primary:hover { color: var(--cinnabar-2); border-color: var(--cinnabar); background: rgba(185,58,43,0.06); }
+
+  /* 表单字段（档案填写式，分「基准条件 / 加减项」两组） */
+  .payslip__form {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 18px 22px 20px;
+    background: var(--paper-3);
+    border-radius: 3px;
+  }
+
+  .form-group + .form-group {
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .form-group__label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+  .form-group__label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .form-group__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 12px 22px;
+  }
+  .form-group__grid .payslip__field { grid-column: span 3; }
+  .form-group__grid--adj .payslip__field { grid-column: span 4; }
+
+  .payslip__field { min-width: 0; }
+  .payslip__field label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    margin-bottom: 1px;
+  }
+
+  .payslip__field select {
+    width: 100%;
+    min-height: 36px;
+    border: none;
+    border-bottom: 1px solid var(--ink-3);
+    border-radius: 0;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z' fill='%235b5240'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 4px center;
+    padding: 8px 24px 7px 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.15s;
+  }
+  .payslip__field select:hover { border-bottom-color: var(--ink); }
+  .payslip__field select:focus { border-bottom-color: var(--cinnabar); }
+  .payslip__field select option {
+    background: var(--paper-2);
+    color: var(--ink);
+  }
+
+  /* 修正脚注（学历自动修正） */
+  .payslip__note {
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--cinnabar-2);
+    margin: -8px 0 14px;
+  }
+
+  /* 台账（金额明细） */
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .ledger th {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    text-align: left;
+    padding: 0 0 8px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .ledger th:last-child { text-align: right; }
+
+  .ledger td {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+    font-size: 15px;
+    vertical-align: baseline;
+  }
+  .ledger td.ledger__item { font-family: var(--font-display); letter-spacing: 0.04em; color: var(--ink); }
+  .ledger td.ledger__amt {
+    font-family: var(--font-data);
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .ledger .ledger__note {
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin-left: 10px;
+  }
+  .ledger .ledger__note.out { color: var(--cinnabar); }
+
+  .amt.pos { color: var(--ink); }
+  .amt.neg { color: var(--cinnabar); }
+  .amt.zero { color: var(--ink-3); }
+
+  .ledger__total td {
+    padding: 18px 0 2px;
+    border-bottom: none;
+  }
+  .ledger__total .ledger__item {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+  }
+  .ledger__total .amt--total {
+    font-weight: 700;
+    font-size: 34px;
+    color: var(--cinnabar);
+    letter-spacing: 0;
+    line-height: 1;
+    padding-top: 6px;
+  }
+  .amt--total .amt__unit {
+    font-family: var(--font-body);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: 0.02em;
+    margin-left: 2px;
+  }
+
+  /* 票脚：大写金额 + 印章（同处一行，互不遮挡） */
+  .payslip__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--rule);
+  }
+
+  .cn-amount {
+    min-width: 0;
+    font-family: var(--font-kai);
+    font-size: 14.5px;
+    letter-spacing: 0.06em;
+    line-height: 1.7;
+    color: var(--ink-2);
+    padding-bottom: 6px;
+  }
+  .cn-amount #cn-amount { color: var(--cinnabar-2); }
+
+  /* 印章（仅供参考） */
+  .seal-slot {
+    flex: none;
+    width: 96px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+  .payslip__seal {
+    width: 86px;
+    height: 86px;
+    margin-bottom: 2px;
+    border-radius: 50%;
+    border: 3px solid var(--cinnabar);
+    color: var(--cinnabar);
+    background: radial-gradient(circle at 36% 34%, rgba(185,58,43,0.08), transparent 72%);
+    box-shadow: inset 0 0 0 2px rgba(185,58,43,0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transform: rotate(-8deg);
+    pointer-events: none;
+    opacity: 0.9;
+  }
+  .payslip__seal.stamped {
+    animation: stamp 0.22s var(--ease-out) both;
+  }
+  .payslip__seal .seal__star {
+    font-size: 14px;
+    line-height: 1;
+    margin-bottom: 3px;
+  }
+  .payslip__seal .seal__line {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    line-height: 1.25;
+  }
+  .payslip__seal .seal__line--sm {
+    font-size: 12px;
+    letter-spacing: 1px;
+    font-weight: 500;
+  }
+
+  /* 骑缝线（撕口） */
+  .perf {
+    position: relative;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-2);
+  }
+  .perf::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 2px dashed var(--ink-3);
+    opacity: 0.65;
+    transform: translateY(-50%);
+  }
+  .perf__label {
+    position: relative;
+    background: var(--paper-2);
+    padding: 0 14px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: var(--ink-3);
+  }
+  .perf__hole {
+    position: absolute;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 2px var(--rule), inset 0 1px 2px rgba(34,30,22,0.25);
+  }
+  .perf__hole--l { left: 22px; }
+  .perf__hole--r { right: 22px; }
+
+  /* ─────────────────────────── 页脚备注 ─────────────────────────── */
+  .footnote {
+    border-top: 1px solid var(--rule);
+    padding-top: 20px;
+    font-family: var(--font-display);
+    font-size: 12.5px;
+    line-height: 2;
+    letter-spacing: 0.02em;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .footnote strong { color: var(--ink-2); font-weight: 500; }
+  .footnote__formula { color: var(--ink-2); font-weight: 500; }
+  .footnote .print {
+    font-family: var(--font-data);
+    margin-top: 6px;
+    letter-spacing: 0;
+  }
+
+  /* ─────────────────────────── 动效 ─────────────────────────── */
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes stamp {
+    0%   { opacity: 0; transform: rotate(-8deg) scale(1.25); }
+    60%  { opacity: 0.95; transform: rotate(-8deg) scale(0.97); }
+    100% { opacity: 0.9; transform: rotate(-8deg) scale(1); }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cinnabar);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .sheet { padding: 28px 16px 28px; }
+    .masthead { margin-bottom: 30px; }
+    .masthead__title { font-size: 30px; letter-spacing: 2px; }
+    .masthead__doc { letter-spacing: 4px; }
+    .masthead__meta { flex-direction: column; gap: 2px; }
+    .masthead__meta span + span::before { display: none; }
+    .payslip { margin-bottom: 32px; }
+    .payslip__body { padding: 20px 18px 22px; }
+    .payslip__head { margin-bottom: 16px; }
+    .payslip__form { padding: 16px 14px 18px; gap: 14px; }
+    .form-group + .form-group { padding-top: 12px; }
+    .form-group__grid { gap: 10px 14px; }
+    .form-group__grid .payslip__field,
+    .form-group__grid--adj .payslip__field { grid-column: span 6; }
+    .form-group__grid--adj .payslip__field:last-child { grid-column: span 12; }
+    .ledger td { font-size: 14px; padding: 11px 0; }
+    .ledger .ledger__note { margin-left: 8px; }
+    .ledger__total .amt--total { font-size: 26px; }
+    .amt--total .amt__unit { font-size: 12px; }
+    .cn-amount { font-size: 12.5px; letter-spacing: 0.04em; }
+    .seal-slot { width: 84px; }
+    .payslip__seal { width: 76px; height: 76px; border-width: 2px; }
+    .payslip__seal .seal__star { font-size: 12px; margin-bottom: 2px; }
+    .payslip__seal .seal__line { font-size: 12px; letter-spacing: 0.5px; }
+    .payslip__seal .seal__line--sm { font-size: 12px; letter-spacing: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media print {
+    @page { margin: 14mm; }
+    html, body { background: #fff !important; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body::before { display: none !important; }
+    .sheet { max-width: none; padding: 0; }
+    .payslip { animation: none !important; box-shadow: none; break-inside: avoid; }
+    .payslip__actions { display: none !important; }
+    .payslip__field select { background-image: none; padding-right: 0; }
+    .payslip__seal.stamped { animation: none !important; }
+    .footnote { margin-top: 8mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+
+  <!-- ── 抬头 ── -->
+  <header class="masthead">
+    <p class="masthead__doc">就 业 · 薪 酬 · 参 考</p>
+    <h1 class="masthead__title">应届生起薪基准</h1>
+    <p class="masthead__sub">2027届 · 城市分级 · 税前月薪基准</p>
+    <div class="masthead__rule"></div>
+    <div class="masthead__meta">
+      <span id="doc-no">编号 SR2027-—</span>
+      <span>口径 税前月薪</span>
+      <span>条件 <b id="acct-meta">—</b></span>
+    </div>
+  </header>
+
+  <!-- ── 工资条（计算器） ── -->
+  <section class="payslip" aria-labelledby="slip-title">
+    <div class="perf" aria-hidden="true">
+      <span class="perf__hole perf__hole--l"></span>
+      <span class="perf__label">骑 缝 线</span>
+      <span class="perf__hole perf__hole--r"></span>
+    </div>
+
+    <div class="payslip__body">
+      <div class="payslip__head">
+        <h2 class="payslip__badge" id="slip-title">工资条</h2>
+        <div class="payslip__actions">
+          <button type="button" class="btn" id="btn-reset">恢复默认</button>
+          <button type="button" class="btn btn--primary" id="btn-print">打印 / 存 PDF</button>
+        </div>
+      </div>
+
+      <div class="payslip__form">
+        <div class="form-group" role="group" aria-labelledby="grp-base">
+          <p class="form-group__label" id="grp-base">基准条件</p>
+          <div class="form-group__grid">
+            <div class="payslip__field">
+              <label for="f-category">专业</label>
+              <select id="f-category">
+                <option value="理工类">理工</option>
+                <option value="经管类">经管</option>
+                <option value="农医类">农医</option>
+                <option value="文史哲">文史哲</option>
+                <option value="艺术体育">艺术体育</option>
+              </select>
+            </div>
+            <div class="payslip__field">
+              <label for="f-school">院校</label>
+              <select id="f-school">
+                <option value="原985">985</option>
+                <option value="双一流">双一流</option>
+                <option value="普通本科">普通本科</option>
+                <option value="专科院校">专科</option>
+              </select>
+            </div>
+            <div class="payslip__field">
+              <label for="f-degree">学历</label>
+              <select id="f-degree">
+                <option value="硕士">硕士</option>
+                <option value="本科">本科</option>
+                <option value="专科">专科</option>
+              </select>
+            </div>
+            <div class="payslip__field">
+              <label for="f-city">城市</label>
+              <select id="f-city">
+                <option value="一线城市">一线</option>
+                <option value="新一线城市">新一线</option>
+                <option value="二线城市">二线</option>
+                <option value="其他城市">其他</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" role="group" aria-labelledby="grp-adj">
+          <p class="form-group__label" id="grp-adj">加减项</p>
+          <div class="form-group__grid form-group__grid--adj">
+            <div class="payslip__field">
+              <label for="f-unit">单位</label>
+              <select id="f-unit">
+                <option value="外企">外企</option>
+                <option value="央企">央企</option>
+                <option value="银行">银行</option>
+                <option value="国企">国企</option>
+                <option value="私企" selected>私企</option>
+                <option value="事业编">事业编</option>
+                <option value="考公">考公</option>
+              </select>
+            </div>
+            <div class="payslip__field">
+              <label for="f-intern">实习</label>
+              <select id="f-intern">
+                <option value="0次">无</option>
+                <option value="1次">1次</option>
+                <option value="2次及以上">2次及以上</option>
+              </select>
+            </div>
+            <div class="payslip__field">
+              <label for="f-job">岗位</label>
+              <select id="f-job">
+                <option value="技术研发">技术研发</option>
+                <option value="数据分析/产品">数据/产品</option>
+                <option value="市场/销售">市场销售</option>
+                <option value="行政/文职">行政文职</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="payslip__note" id="degree-note" role="status" hidden></p>
+
+      <table class="ledger">
+        <caption class="sr-only">2027 届应届生起薪核算明细（税前月薪，单位：元 / 月）</caption>
+        <thead>
+          <tr>
+            <th scope="col">项 目</th>
+            <th scope="col">金额（元 / 月）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ledger__item">城市基准<span class="ledger__note">基数</span></td>
+            <td class="ledger__amt amt pos" id="r-base">—</td>
+          </tr>
+          <tr>
+            <td class="ledger__item">单位性质<span class="ledger__note" id="note-unit">存入</span></td>
+            <td class="ledger__amt amt" id="r-unit">—</td>
+          </tr>
+          <tr>
+            <td class="ledger__item">实习经历<span class="ledger__note" id="note-intern">存入</span></td>
+            <td class="ledger__amt amt" id="r-intern">—</td>
+          </tr>
+          <tr>
+            <td class="ledger__item">岗位方向<span class="ledger__note" id="note-job">存入</span></td>
+            <td class="ledger__amt amt" id="r-job">—</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr class="ledger__total">
+            <td class="ledger__item">税前月薪合计</td>
+            <td class="ledger__amt amt amt--total" id="r-final-cell" aria-live="polite" aria-atomic="true"><span id="r-final">—</span><span class="amt__unit"> 元</span></td>
+          </tr>
+        </tfoot>
+      </table>
+
+      <div class="payslip__foot">
+        <p class="cn-amount">人民币 <span id="cn-amount">—</span> 元整</p>
+        <div class="seal-slot">
+          <div class="payslip__seal" id="seal" aria-hidden="true">
+            <span class="seal__star">★</span>
+            <span class="seal__line">仅供参考</span>
+            <span class="seal__line seal__line--sm">2027届</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="perf" aria-hidden="true">
+      <span class="perf__hole perf__hole--l"></span>
+      <span class="perf__label">沿此线撕下</span>
+      <span class="perf__hole perf__hole--r"></span>
+    </div>
+  </section>
+
+  <!-- ── 页脚备注 ── -->
+  <noscript><p class="footnote" style="border:0;padding:0 0 18px">本工具需启用 JavaScript 才能完成核算。</p></noscript>
+  <footer class="footnote">
+    <p class="footnote__formula">核算口径：税前月薪 = 城市基准 + 单位性质 + 实习经历 + 岗位方向</p>
+    <p>数据基于 2027 届校招样本估算，仅供参考；实际薪资受行业、公司、个人能力等多重因素影响。</p>
+    <p class="print">核算时间：<span id="print-time">—</span></p>
+  </footer>
+
+</div>
+
+<script>
+// ── 数据 ──
+const DATA = {
+  "理工类": [
+    ["原985","硕士",11104,14879,10882,9883,8328],
+    ["原985","本科",9510,12743,9320,8464,7133],
+    ["双一流","硕士",9261,12410,9076,8242,6946],
+    ["双一流","本科",6803,9116,6667,6055,5102],
+    ["普通本科","硕士",8487,11373,8317,7553,6365],
+    ["普通本科","本科",6065,8127,5944,5398,4549],
+    ["专科院校","专科",5467,7326,5358,4866,4100]
+  ],
+  "经管类": [
+    ["原985","硕士",10693,14329,10479,9517,8020],
+    ["原985","本科",9099,12193,8917,8098,6824],
+    ["双一流","硕士",8093,10845,7931,7203,6070],
+    ["双一流","本科",5636,7552,5523,5016,4227],
+    ["普通本科","硕士",7130,9554,6987,6346,5348],
+    ["普通本科","本科",4708,6309,4614,4190,3531],
+    ["专科院校","专科",4238,5679,4153,3772,3179]
+  ],
+  "农医类": [
+    ["原985","硕士",10631,14246,10418,9462,7973],
+    ["原985","本科",9037,12110,8856,8043,6778],
+    ["双一流","硕士",7555,10124,7404,6724,5666],
+    ["双一流","本科",5098,6831,4996,4537,3824],
+    ["普通本科","硕士",7116,9535,6974,6333,5337],
+    ["普通本科","本科",4694,6290,4600,4178,3521],
+    ["专科院校","专科",4653,6235,4560,4141,3490]
+  ],
+  "文史哲": [
+    ["原985","硕士",10274,13767,10069,9144,7706],
+    ["原985","本科",8680,11631,8506,7725,6510],
+    ["双一流","硕士",7552,10120,7401,6721,5664],
+    ["双一流","本科",5095,6827,4993,4535,3821],
+    ["普通本科","硕士",6704,8983,6570,5967,5028],
+    ["普通本科","本科",4282,5738,4196,3811,3212],
+    ["专科院校","专科",4069,5452,3988,3621,3052]
+  ],
+  "艺术体育": [
+    ["原985","硕士",10464,14022,10255,9313,7848],
+    ["原985","本科",8870,11886,8693,7894,6653],
+    ["双一流","硕士",7166,9602,7023,6378,5375],
+    ["双一流","本科",4709,6310,4615,4191,3532],
+    ["普通本科","硕士",6855,9186,6718,6101,5141],
+    ["普通本科","本科",4433,5940,4344,3945,3325],
+    ["专科院校","专科",4152,5564,4069,3695,3114]
+  ]
+};
+
+const UNIT_BONUS = {
+  "外企":1044, "央企":947, "银行":201, "国企":-105, "私企":-80, "事业编":-616, "考公":-713
+};
+const INTERN_BONUS = {
+  "0次":0, "1次":230, "2次及以上":460
+};
+const JOB_BONUS = {
+  "技术研发":800, "数据分析/产品":600, "市场/销售":200, "行政/文职":-300, "其他":0
+};
+
+const DEFAULTS = {
+  "f-category": "理工类",
+  "f-school": "原985",
+  "f-degree": "硕士",
+  "f-city": "一线城市",
+  "f-unit": "私企",
+  "f-intern": "0次",
+  "f-job": "技术研发"
+};
+
+const fmt = n => n.toLocaleString('zh-CN');
+const $ = id => document.getElementById(id);
+
+// ── 显示标签（下拉框短文案 ↔ 内部值） ──
+const CAT_LABEL = {"理工类":"理工", "经管类":"经管", "农医类":"农医", "文史哲":"文史哲", "艺术体育":"艺术体育"};
+const SCHOOL_LABEL = {"原985":"985", "双一流":"双一流", "普通本科":"普通本科", "专科院校":"专科"};
+const CITY_LABEL = {"一线城市":"一线", "新一线城市":"新一线", "二线城市":"二线", "其他城市":"其他"};
+
+// ── 中文大写金额（票据大写：壹贰叁…） ──
+function toUpper(n){
+  if(!isFinite(n)) return '—';
+  if(n < 0) return '负' + toUpper(-n);
+  n = Math.floor(n);
+  if(n === 0) return '零';
+  const d = '零壹贰叁肆伍陆柒捌玖';
+  const u = ['','拾','佰','仟'];
+  const s = ['','万','亿','兆'];
+  const groups = [];
+  while(n > 0){ groups.push(n % 10000); n = Math.floor(n / 10000); }
+  const parts = [];
+  for(let g = 0; g < groups.length; g++){
+    let seg = groups[g], str = '', pending = false;
+    for(let i = 0; i < 4; i++){
+      const digit = seg % 10; seg = Math.floor(seg / 10);
+      if(digit === 0){ if(str !== '') pending = true; }
+      else{
+        if(pending){ str = '零' + str; pending = false; }
+        str = d[digit] + u[i] + str;
+      }
+    }
+    parts.push(str === '' ? null : str + s[g]);
+  }
+  let out = parts[parts.length - 1] || '';
+  let lowerHas = out !== '';
+  let lastZero = false;
+  for(let g = parts.length - 2; g >= 0; g--){
+    if(parts[g]){
+      if(lowerHas && groups[g] < 1000 && !lastZero) out += '零';
+      out += parts[g];
+      lowerHas = true; lastZero = false;
+    }else if(lowerHas){
+      out += '零'; lastZero = true;
+    }
+  }
+  return out.replace(/零+$/, '');
+}
+
+// ── 学历自动修正 ──
+function effectiveDegree(school, degree){
+  if(school === '专科院校' && degree !== '专科') return {deg:'专科', fix:'专科院校按专科计薪'};
+  if(school !== '专科院校' && degree === '专科') return {deg:'本科', fix:'非专科院校按本科计薪'};
+  return {deg:degree, fix:null};
+}
+
+function getCityColIndex(cityName) {
+  const map = {"基准薪资":2, "一线城市":3, "新一线城市":4, "二线城市":5, "其他城市":6};
+  return map[cityName] || 3;
+}
+
+function calcAmountClass(v) {
+  return 'amt ' + (v > 0 ? 'pos' : v < 0 ? 'neg' : 'zero');
+}
+
+function directionText(v) {
+  return v > 0 ? '存入' : v < 0 ? '支取' : '平';
+}
+
+function signedText(v) {
+  if(v === 0) return '0 元';
+  return (v > 0 ? '+' : '') + fmt(v) + ' 元';
+}
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// ── 计算逻辑 ──
+function calculate(animate) {
+  const cat = $('f-category').value;
+  const school = $('f-school').value;
+  const degree = $('f-degree').value;
+  const city = $('f-city').value;
+  const unit = $('f-unit').value;
+  const intern = $('f-intern').value;
+  const job = $('f-job').value;
+
+  const eff = effectiveDegree(school, degree);
+
+  // 查基准值
+  const rows = DATA[cat] || [];
+  let baseVal = null;
+  for (const r of rows) {
+    if (r[0] === school && r[1] === eff.deg) {
+      baseVal = r[getCityColIndex(city)];
+      break;
+    }
+  }
+  const hasBase = baseVal !== null;
+
+  const unitVal = UNIT_BONUS[unit] || 0;
+  const internVal = INTERN_BONUS[intern] || 0;
+  const jobVal = JOB_BONUS[job] || 0;
+  const finalVal = hasBase ? baseVal + unitVal + internVal + jobVal : 0;
+
+  // 核算条件（显示短标签）
+  $('acct-meta').textContent = `${CAT_LABEL[cat] || cat} · ${SCHOOL_LABEL[school] || school} · ${eff.deg} · ${CITY_LABEL[city] || city}`;
+
+  // 城市基准
+  $('r-base').textContent = hasBase ? fmt(baseVal) + ' 元' : '—';
+  $('r-base').className = 'ledger__amt amt ' + (hasBase ? 'pos' : 'zero');
+
+  // 单位溢价
+  $('r-unit').textContent = signedText(unitVal);
+  $('r-unit').className = 'ledger__amt ' + calcAmountClass(unitVal);
+  setNote('note-unit', unitVal);
+
+  // 实习溢价
+  $('r-intern').textContent = signedText(internVal);
+  $('r-intern').className = 'ledger__amt ' + calcAmountClass(internVal);
+  setNote('note-intern', internVal);
+
+  // 岗位溢价
+  $('r-job').textContent = signedText(jobVal);
+  $('r-job').className = 'ledger__amt ' + calcAmountClass(jobVal);
+  setNote('note-job', jobVal);
+
+  // 合计 + 大写金额
+  $('r-final').textContent = hasBase ? fmt(finalVal) : '—';
+  $('cn-amount').textContent = hasBase ? toUpper(finalVal) : '—';
+
+  // 学历修正脚注
+  const note = $('degree-note');
+  note.textContent = eff.fix ? '※ ' + eff.fix + '（已自动修正）' : '';
+  note.hidden = !eff.fix;
+
+  // 核算时间
+  $('print-time').textContent = new Date().toLocaleString('zh-CN', {hour12:false});
+
+  // 盖章动画（每次核算重新盖章，尊重减弱动效偏好）
+  if (animate && !reduceMotion.matches) {
+    const seal = $('seal');
+    seal.classList.remove('stamped');
+    void seal.offsetWidth;
+    seal.classList.add('stamped');
+  }
+}
+
+function setNote(id, v) {
+  const el = $(id);
+  el.textContent = directionText(v);
+  el.className = 'ledger__note' + (v < 0 ? ' out' : '');
+}
+
+// ── 事件 ──
+document.querySelectorAll('.payslip__field select').forEach(sel => {
+  sel.addEventListener('change', () => calculate(true));
+});
+
+$('btn-reset').addEventListener('click', () => {
+  for (const [id, val] of Object.entries(DEFAULTS)) {
+    $(id).value = val;
+  }
+  calculate(true);
+});
+
+$('btn-print').addEventListener('click', () => window.print());
+
+// ── 初始化 ──
+const now = new Date();
+const pad = n => String(n).padStart(2, '0');
+const serial = 'SR2027-' + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' + Math.floor(100 + Math.random() * 900);
+$('doc-no').textContent = '编号 ' + serial;
+
+calculate(false);
+</script>
+
+</body>
+</html>
